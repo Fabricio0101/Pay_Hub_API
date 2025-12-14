@@ -8,12 +8,6 @@ export const loginSchema = z.object({
     .max(255, 'O email deve ter no máximo 255 caracteres'),
 
   password: z.string('A senha é obrigatória'),
-
-  organizationId: z
-    .string()
-    .uuid('organizationId deve ser um UUID válido')
-    .optional()
-    .or(z.literal('')),
 });
 
 export type LoginValidationInput = z.infer<typeof loginSchema>;

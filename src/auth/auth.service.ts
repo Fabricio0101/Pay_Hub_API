@@ -17,11 +17,7 @@ export class AuthService {
 
   async login(loginInput: LoginInput) {
     const validatedData = validateWithZod(loginSchema, loginInput);
-    const { email, password, organizationId } = validatedData;
-
-    if (organizationId) {
-      return this.loginWithOrganization(email, password, organizationId);
-    }
+    const { email, password } = validatedData;
 
     const admins = await this.organizationAdminService.findAllByEmailOrganizationAdmin(email);
     
@@ -73,43 +69,12 @@ export class AuthService {
     }
 
     throw new BadRequestException({
-      message: 'Este email está associado a múltiplas organizações. Por favor, especifique o organizationId.',
+      message: 'Este email está associado a múltiplas organizações. Entre em contato com o suporte.',
       organizations: validUsers.map(user => ({
         id: user.organizationId,
         name: user.Organization?.name || '',
       })),
     });
-  }
-
-  private async loginWithOrganization(email: string, password: string, organizationId: string) {
-    const admin = await this.organizationAdminService.findByEmailOrganizationAdmin(
-      email,
-      organizationId,
-    );
-    
-    if (admin) {
-      const isPasswordValid = await bcrypt.compare(password, admin.hashedPassword);
-
-      if (!isPasswordValid) {
-        throw new UnauthorizedException('Credenciais inválidas');
-      }
-
-      return this.createAuthResponse({ ...admin, type: 'admin' });
-    }
-
-    const collaborator = await this.collaboratorService.findByEmail(email, organizationId);
-
-    if (!collaborator || !collaborator.hashedPassword) {
-      throw new UnauthorizedException('Credenciais inválidas');
-    }
-
-    const isPasswordValid = await bcrypt.compare(password, collaborator.hashedPassword);
-
-    if (!isPasswordValid) {
-      throw new UnauthorizedException('Credenciais inválidas');
-    }
-
-    return this.createAuthResponse({ ...collaborator, type: 'collaborator' });
   }
 
   private createAuthResponse(user: any) {

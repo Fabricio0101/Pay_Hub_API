@@ -7,8 +7,5 @@ export class LoginInput {
 
   @Field()
   password: string;
-
-  @Field({ nullable: true })
-  organizationId?: string;
 }
 
