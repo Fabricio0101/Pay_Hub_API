@@ -15,7 +15,9 @@ export class OrganizationAdminResolver {
     @Args('createOrganizationAdminInput')
     createOrganizationAdminInput: CreateOrganizationAdminInput,
   ) {
-    return this.organizationAdminService.create(createOrganizationAdminInput);
+    return this.organizationAdminService.createOrganizationAdmin(
+      createOrganizationAdminInput,
+    );
   }
 
   @Query(() => [OrganizationAdmin], { name: 'organizationAdmins' })
@@ -23,12 +25,12 @@ export class OrganizationAdminResolver {
     @Args('organizationId', { type: () => ID, nullable: true })
     organizationId?: string,
   ) {
-    return this.organizationAdminService.findAll(organizationId);
+    return this.organizationAdminService.findAllOrganizationAdmins(organizationId);
   }
 
   @Query(() => OrganizationAdmin, { name: 'organizationAdmin' })
   async findOne(@Args('id', { type: () => ID }) id: string) {
-    return this.organizationAdminService.findOne(id);
+    return this.organizationAdminService.findOneOrganizationAdmin(id);
   }
 
   @Mutation(() => OrganizationAdmin)
@@ -37,7 +39,7 @@ export class OrganizationAdminResolver {
     @Args('updateOrganizationAdminInput')
     updateOrganizationAdminInput: UpdateOrganizationAdminInput,
   ) {
-    return this.organizationAdminService.update(
+    return this.organizationAdminService.updateOrganizationAdmin(
       id,
       updateOrganizationAdminInput,
     );
@@ -45,7 +47,7 @@ export class OrganizationAdminResolver {
 
   @Mutation(() => OrganizationAdmin)
   async removeOrganizationAdmin(@Args('id', { type: () => ID }) id: string) {
-    return this.organizationAdminService.remove(id);
+    return this.organizationAdminService.removeOrganizationAdmin(id);
   }
 }
 

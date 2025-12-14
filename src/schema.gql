@@ -88,6 +88,9 @@ input CreateOrganizationAdminInput {
 
 input CreateOrganizationInput {
   address: String
+  adminEmail: String!
+  adminFullName: String!
+  adminPassword: String!
   city: String
   name: String!
   neighborhood: String

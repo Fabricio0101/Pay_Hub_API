@@ -1,20 +1,49 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateOrganizationAdminInput } from './dto/create-organization-admin.input';
 import { UpdateOrganizationAdminInput } from './dto/update-organization-admin.input';
 import * as bcrypt from 'bcrypt';
+import { createOrganizationAdminSchema } from '../common/validation/organization-admin.validation';
+import { validateWithZod } from '../common/utils/validation.util';
 
 @Injectable()
 export class OrganizationAdminService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(createOrganizationAdminInput: CreateOrganizationAdminInput) {
-    const hashedPassword = await bcrypt.hash(
-      createOrganizationAdminInput.password,
-      10,
+  async createOrganizationAdmin(createOrganizationAdminInput: CreateOrganizationAdminInput) {
+    const validatedData = validateWithZod(
+      createOrganizationAdminSchema,
+      createOrganizationAdminInput,
     );
 
-    const { password, ...data } = createOrganizationAdminInput;
+    const organization = await this.prisma.organization.findUnique({
+      where: { id: validatedData.organizationId },
+    });
+
+    if (!organization) {
+      throw new NotFoundException(
+        `Organização com ID ${validatedData.organizationId} não encontrada`,
+      );
+    }
+
+    const existingAdmin = await this.prisma.organizationAdmin.findUnique({
+      where: {
+        email_organizationId: {
+          email: validatedData.email,
+          organizationId: validatedData.organizationId,
+        },
+      },
+    });
+
+    if (existingAdmin) {
+      throw new ConflictException(
+        'Já existe um administrador cadastrado com este email nesta organização',
+      );
+    }
+
+    const hashedPassword = await bcrypt.hash(validatedData.password, 10);
+
+    const { password, ...data } = validatedData;
 
     return this.prisma.organizationAdmin.create({
       data: {
@@ -24,14 +53,14 @@ export class OrganizationAdminService {
     });
   }
 
-  async findAll(organizationId?: string) {
+  async findAllOrganizationAdmins(organizationId?: string) {
     return this.prisma.organizationAdmin.findMany({
       where: organizationId ? { organizationId } : undefined,
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  async findOne(id: string) {
+  async findOneOrganizationAdmin(id: string) {
     return this.prisma.organizationAdmin.findUnique({
       where: { id },
       include: {
@@ -40,7 +69,7 @@ export class OrganizationAdminService {
     });
   }
 
-  async findByEmail(email: string, organizationId: string) {
+  async findByEmailOrganizationAdmin(email: string, organizationId: string) {
     return this.prisma.organizationAdmin.findUnique({
       where: {
         email_organizationId: {
@@ -51,7 +80,7 @@ export class OrganizationAdminService {
     });
   }
 
-  async update(id: string, updateOrganizationAdminInput: UpdateOrganizationAdminInput) {
+  async updateOrganizationAdmin(id: string, updateOrganizationAdminInput: UpdateOrganizationAdminInput) {
     const { password, ...data } = updateOrganizationAdminInput;
 
     const updateData: any = { ...data };
@@ -66,7 +95,7 @@ export class OrganizationAdminService {
     });
   }
 
-  async remove(id: string) {
+  async removeOrganizationAdmin(id: string) {
     return this.prisma.organizationAdmin.delete({
       where: { id },
     });

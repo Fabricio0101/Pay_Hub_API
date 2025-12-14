@@ -12,17 +12,17 @@ export class OrganizationResolver {
   async createOrganization(
     @Args('createOrganizationInput') createOrganizationInput: CreateOrganizationInput,
   ) {
-    return this.organizationService.create(createOrganizationInput);
+    return this.organizationService.createOrganization(createOrganizationInput);
   }
 
   @Query(() => [Organization], { name: 'organizations' })
   async findAll() {
-    return this.organizationService.findAll();
+    return this.organizationService.findAllOrganizations();
   }
 
   @Query(() => Organization, { name: 'organization' })
   async findOne(@Args('id', { type: () => ID }) id: string) {
-    return this.organizationService.findOne(id);
+    return this.organizationService.findOneOrganization(id);
   }
 
   @Mutation(() => Organization)
@@ -30,12 +30,12 @@ export class OrganizationResolver {
     @Args('id', { type: () => ID }) id: string,
     @Args('updateOrganizationInput') updateOrganizationInput: UpdateOrganizationInput,
   ) {
-    return this.organizationService.update(id, updateOrganizationInput);
+    return this.organizationService.updateOrganization(id, updateOrganizationInput);
   }
 
   @Mutation(() => Organization)
   async removeOrganization(@Args('id', { type: () => ID }) id: string) {
-    return this.organizationService.remove(id);
+    return this.organizationService.removeOrganization(id);
   }
 }
 

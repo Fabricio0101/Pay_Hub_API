@@ -19,5 +19,14 @@ export class CreateOrganizationInput {
 
   @Field({ nullable: true })
   zipCode?: string;
+
+  @Field()
+  adminFullName: string;
+
+  @Field()
+  adminEmail: string;
+
+  @Field()
+  adminPassword: string;
 }
 

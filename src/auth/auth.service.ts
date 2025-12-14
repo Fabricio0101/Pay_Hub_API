@@ -16,7 +16,7 @@ export class AuthService {
   async login(loginInput: LoginInput) {
     const { email, password, organizationId } = loginInput;
 
-    const admin = await this.organizationAdminService.findByEmail(
+    const admin = await this.organizationAdminService.findByEmailOrganizationAdmin(
       email,
       organizationId,
     );
@@ -77,7 +77,7 @@ export class AuthService {
   }
 
   async validateUser(userId: string) {
-    const admin = await this.organizationAdminService.findOne(userId);
+    const admin = await this.organizationAdminService.findOneOrganizationAdmin(userId);
     if (admin) return admin;
 
     const collaborator = await this.collaboratorService.findOne(userId);
