@@ -1,0 +1,346 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type AuthResponse {
+  accessToken: String!
+  email: String!
+  fullName: String!
+  organizationId: String!
+  role: UserRole!
+  userId: String!
+}
+
+type Client {
+  birthDate: DateTime
+  collaborator: Collaborator
+  collaboratorId: String!
+  createdAt: DateTime!
+  email: String!
+  fullName: String!
+  id: ID!
+  notes: String
+  organization: Organization
+  organizationId: String!
+  phone: String!
+  updatedAt: DateTime!
+}
+
+type Collaborator {
+  address: String
+  clients: [Client!]
+  createdAt: DateTime!
+  email: String!
+  fullName: String!
+  id: ID!
+  neighborhood: String
+  organization: Organization
+  organizationId: String!
+  phone: String
+  profileImageUrl: String
+  role: UserRole!
+  specialty: String
+  updatedAt: DateTime!
+  zipCode: String
+}
+
+input CreateCategoryInput {
+  description: String
+  name: String!
+  organizationId: String!
+}
+
+input CreateClientInput {
+  birthDate: DateTime
+  collaboratorId: String!
+  email: String!
+  fullName: String!
+  notes: String
+  organizationId: String!
+  phone: String!
+}
+
+input CreateCollaboratorInput {
+  address: String
+  email: String!
+  fullName: String!
+  neighborhood: String
+  organizationId: String!
+  password: String
+  phone: String
+  profileImageUrl: String
+  role: UserRole! = COLLABORATOR
+  specialty: String
+  zipCode: String
+}
+
+input CreateOrganizationAdminInput {
+  address: String
+  email: String!
+  fullName: String!
+  neighborhood: String
+  organizationId: String!
+  password: String!
+  phone: String
+  role: UserRole! = ADMIN
+  zipCode: String
+}
+
+input CreateOrganizationInput {
+  address: String
+  city: String
+  name: String!
+  neighborhood: String
+  state: String
+  zipCode: String
+}
+
+input CreateProductInput {
+  description: String
+  name: String!
+  organizationId: String!
+  price: Float!
+  productCategoryId: String!
+  supplierId: String!
+}
+
+input CreateSaleInput {
+  clientId: String!
+  collaboratorId: String!
+  organizationId: String!
+  paymentDate: DateTime!
+  paymentMethod: String!
+  paymentStatus: String!
+  price: Float!
+  productId: String!
+  quantity: Int!
+  total: Float!
+}
+
+input CreateSupplierInput {
+  description: String
+  name: String!
+}
+
+"""Date custom scalar type"""
+scalar DateTime
+
+input LoginInput {
+  email: String!
+  organizationId: String!
+  password: String!
+}
+
+type Mutation {
+  addProductToCategory(categoryId: ID!, organizationId: ID!, productId: ID!): ProductCategory!
+  createCategory(createCategoryInput: CreateCategoryInput!, organizationId: ID!): ProductCategory!
+  createClient(createClientInput: CreateClientInput!): Client!
+  createCollaborator(createCollaboratorInput: CreateCollaboratorInput!): Collaborator!
+  createOrganization(createOrganizationInput: CreateOrganizationInput!): Organization!
+  createOrganizationAdmin(createOrganizationAdminInput: CreateOrganizationAdminInput!): OrganizationAdmin!
+  createProduct(createProductInput: CreateProductInput!, organizationId: ID!): Product!
+  createSale(createSaleInput: CreateSaleInput!, organizationId: ID!): Sale!
+  createSupplier(createSupplierInput: CreateSupplierInput!, organizationId: ID!): Supplier!
+  deleteCategory(id: ID!, organizationId: ID!): Boolean!
+  deleteProduct(id: ID!, organizationId: ID!): Product!
+  deleteSale(id: ID!, organizationId: ID!): Boolean!
+  deleteSupplier(id: ID!, organizationId: ID!): Supplier!
+  login(loginInput: LoginInput!): AuthResponse!
+  removeClient(id: ID!): Client!
+  removeCollaborator(id: ID!): Collaborator!
+  removeOrganization(id: ID!): Organization!
+  removeOrganizationAdmin(id: ID!): OrganizationAdmin!
+  removeProductFromCategory(categoryId: ID!, organizationId: ID!, productId: ID!): ProductCategory!
+  updateCategory(id: ID!, organizationId: ID!, updateCategoryInput: UpdateCategoryInput!): ProductCategory!
+  updateClient(id: ID!, updateClientInput: UpdateClientInput!): Client!
+  updateCollaborator(id: ID!, updateCollaboratorInput: UpdateCollaboratorInput!): Collaborator!
+  updateOrganization(id: ID!, updateOrganizationInput: UpdateOrganizationInput!): Organization!
+  updateOrganizationAdmin(id: ID!, updateOrganizationAdminInput: UpdateOrganizationAdminInput!): OrganizationAdmin!
+  updateProduct(id: ID!, organizationId: ID!, updateProductInput: UpdateProductInput!): Product!
+  updateSale(id: ID!, organizationId: ID!, updateSaleInput: UpdateSaleInput!): Sale!
+  updateSupplier(id: ID!, organizationId: ID!, updateSupplierInput: UpdateSupplierInput!): Supplier!
+}
+
+type Organization {
+  address: String
+  city: String
+  createdAt: DateTime!
+  id: ID!
+  name: String!
+  neighborhood: String
+  state: String
+  updatedAt: DateTime!
+  zipCode: String
+}
+
+type OrganizationAdmin {
+  address: String
+  createdAt: DateTime!
+  email: String!
+  fullName: String!
+  id: ID!
+  neighborhood: String
+  organization: Organization
+  organizationId: String!
+  phone: String
+  role: UserRole!
+  updatedAt: DateTime!
+  zipCode: String
+}
+
+type Product {
+  createdAt: DateTime!
+  description: String
+  id: ID!
+  name: String!
+  organization: Organization!
+  organizationId: String!
+  price: Float!
+  productCategory: ProductCategory!
+  productCategoryId: String!
+  supplier: Supplier!
+  supplierId: String!
+  updatedAt: DateTime!
+}
+
+type ProductCategory {
+  createdAt: DateTime!
+  description: String
+  id: ID!
+  name: String!
+  organization: Organization!
+  organizationId: String!
+  products: [Product!]
+  updatedAt: DateTime!
+}
+
+type Query {
+  categories(organizationId: ID!): [ProductCategory!]!
+  category(id: ID!, organizationId: ID!): ProductCategory!
+  client(id: ID!): Client!
+  clients(collaboratorId: ID, organizationId: ID): [Client!]!
+  collaborator(id: ID!): Collaborator!
+  collaborators(organizationId: ID): [Collaborator!]!
+  organization(id: ID!): Organization!
+  organizationAdmin(id: ID!): OrganizationAdmin!
+  organizationAdmins(organizationId: ID): [OrganizationAdmin!]!
+  organizations: [Organization!]!
+  product(id: ID!, organizationId: ID!): Product!
+  products(organizationId: ID!): [Product!]!
+  sale(id: ID!, organizationId: ID!): Sale!
+  sales(organizationId: ID!): [Sale!]!
+  supplier(id: ID!, organizationId: ID!): Supplier!
+  suppliers(organizationId: ID!): [Supplier!]!
+}
+
+type Sale {
+  client: Client!
+  clientId: String!
+  collaborator: Collaborator!
+  collaboratorId: String!
+  createdAt: DateTime!
+  id: ID!
+  organization: Organization!
+  organizationId: String!
+  paymentDate: DateTime!
+  paymentMethod: String!
+  paymentStatus: String!
+  price: Float!
+  product: Product!
+  productId: String!
+  quantity: Int!
+  total: Float!
+  updatedAt: DateTime!
+}
+
+type Supplier {
+  createdAt: DateTime!
+  description: String
+  id: ID!
+  name: String!
+  organization: Organization!
+  organizationId: String!
+  products: [Product!]
+  updatedAt: DateTime!
+}
+
+input UpdateCategoryInput {
+  description: String
+  name: String!
+  organizationId: String
+}
+
+input UpdateClientInput {
+  birthDate: DateTime
+  collaboratorId: String
+  email: String
+  fullName: String
+  notes: String
+  phone: String
+}
+
+input UpdateCollaboratorInput {
+  address: String
+  email: String
+  fullName: String
+  neighborhood: String
+  password: String
+  phone: String
+  profileImageUrl: String
+  role: UserRole
+  specialty: String
+  zipCode: String
+}
+
+input UpdateOrganizationAdminInput {
+  address: String
+  email: String
+  fullName: String
+  neighborhood: String
+  password: String
+  phone: String
+  role: UserRole
+  zipCode: String
+}
+
+input UpdateOrganizationInput {
+  address: String
+  city: String
+  name: String
+  neighborhood: String
+  state: String
+  zipCode: String
+}
+
+input UpdateProductInput {
+  description: String
+  name: String
+  organizationId: String
+  price: Float
+  productCategoryId: String
+  supplierId: String
+}
+
+input UpdateSaleInput {
+  clientId: String!
+  collaboratorId: String!
+  organizationId: String!
+  paymentDate: DateTime!
+  paymentMethod: String!
+  paymentStatus: String!
+  price: Float!
+  productId: String!
+  quantity: Int!
+  total: Float!
+}
+
+input UpdateSupplierInput {
+  description: String
+  name: String
+}
+
+"""Tipos de usuários do sistema"""
+enum UserRole {
+  ADMIN
+  COLLABORATOR
+}

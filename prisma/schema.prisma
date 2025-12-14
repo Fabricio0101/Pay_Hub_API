@@ -1,0 +1,184 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Organization {
+  id                String              @id @default(uuid())
+  name              String
+  address           String?
+  city              String?
+  neighborhood      String?
+  state             String?
+  zipCode           String?
+  OrganizationAdmin       OrganizationAdmin[]
+  Collaborator            Collaborator[]
+  Client                  Client[]
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@index([name])
+  products Product[]
+  sales Sale[]
+  suppliers Supplier[]
+  productCategories ProductCategory[]
+}
+
+model OrganizationAdmin {
+  id             String   @id @default(uuid())
+  organizationId       String
+  fullName       String
+  email          String
+  hashedPassword String
+  role           UserRole @default(ADMIN)
+  address        String?
+  neighborhood   String?
+  phone          String?
+  zipCode        String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  Organization         Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([email, organizationId])
+  @@index([organizationId])
+}
+
+model Collaborator {
+  id                String              @id @default(uuid())
+  organizationId          String
+  fullName          String
+  specialty         String?
+  email             String
+  hashedPassword    String?
+  role              UserRole            @default(COLLABORATOR)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  profileImageUrl   String?
+  address           String?
+  neighborhood      String?
+  phone             String?
+  zipCode           String?
+  Organization            Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  Client                  Client[]
+  @@unique([email, organizationId])
+  @@index([organizationId])
+  sales Sale[]
+}
+
+model Client {
+  id                String              @id @default(uuid())
+  organizationId          String
+  collaboratorId          String
+  fullName          String
+  email             String
+  phone             String
+  notes             String?
+  birthDate         DateTime?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  Organization            Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  Collaborator            Collaborator              @relation(fields: [collaboratorId], references: [id], onDelete: Cascade)
+
+  @@unique([email, organizationId])
+  @@index([organizationId])
+  @@index([collaboratorId])
+  sales Sale[]
+}
+
+model Product {
+  id                String              @id @default(uuid())
+  organizationId          String
+  name          String
+  description         String?
+  price         Float
+  productCategoryId          String
+  supplierId          String
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  Organization            Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  ProductCategory          ProductCategory              @relation(fields: [productCategoryId], references: [id], onDelete: Cascade)
+  Supplier          Supplier              @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  @@unique([name, organizationId])
+  @@index([organizationId])
+  @@index([name])
+  sales Sale[]
+}
+
+model ProductCategory {
+  id                String              @id @default(uuid())
+  organizationId          String
+  name          String
+  description         String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  Organization            Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  Product          Product[]
+  @@unique([name])
+  @@index([organizationId])
+  @@index([name])
+}
+
+model Supplier {
+  id                String              @id @default(uuid())
+  name          String
+  description         String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  organizationId          String
+  Organization            Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  Product          Product[]
+  @@unique([name])
+  @@index([organizationId])
+  @@index([name])
+}
+
+model PasswordRecovery {
+  id         String    @id @default(uuid())
+  email      String
+  code       String
+  expiresAt  DateTime
+  used       Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  verifiedAt DateTime?
+  resetToken String?   @unique
+
+  @@index([email, code])
+  @@index([email])
+  @@index([email, verifiedAt])
+  @@index([expiresAt])
+  @@index([resetToken])
+}
+
+model Sale {
+  id                String              @id @default(uuid())
+  organizationId          String
+  clientId          String
+  collaboratorId          String
+  productId          String
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @default(now())
+  Organization            Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  Client            Client              @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  Collaborator            Collaborator              @relation(fields: [collaboratorId], references: [id], onDelete: Cascade)
+  Product            Product              @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity          Int
+  price          Float
+  total          Float
+  paymentMethod          String
+  paymentStatus          String
+  paymentDate          DateTime
+  @@index([organizationId])
+  @@index([clientId])
+  @@index([collaboratorId])
+  @@index([productId])
+}
+
+enum UserRole {
+  ADMIN
+  COLLABORATOR
+}
