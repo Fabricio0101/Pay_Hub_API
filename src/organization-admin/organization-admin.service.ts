@@ -69,12 +69,32 @@ export class OrganizationAdminService {
     });
   }
 
-  async findByEmailOrganizationAdmin(email: string, organizationId: string) {
-    return this.prisma.organizationAdmin.findUnique({
-      where: {
-        email_organizationId: {
-          email,
-          organizationId,
+  async findByEmailOrganizationAdmin(email: string, organizationId?: string) {
+    if (organizationId) {
+      return this.prisma.organizationAdmin.findUnique({
+        where: {
+          email_organizationId: {
+            email,
+            organizationId,
+          },
+        },
+      });
+    }
+
+    return this.prisma.organizationAdmin.findFirst({
+      where: { email },
+    });
+  }
+
+  async findAllByEmailOrganizationAdmin(email: string) {
+    return this.prisma.organizationAdmin.findMany({
+      where: { email },
+      include: {
+        Organization: {
+          select: {
+            id: true,
+            name: true,
+          },
         },
       },
     });

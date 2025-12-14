@@ -130,7 +130,7 @@ scalar DateTime
 
 input LoginInput {
   email: String!
-  organizationId: String!
+  organizationId: String
   password: String!
 }
 

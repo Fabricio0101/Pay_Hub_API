@@ -39,12 +39,32 @@ export class CollaboratorService {
     });
   }
 
-  async findByEmail(email: string, organizationId: string) {
-    return this.prisma.collaborator.findUnique({
-      where: {
-        email_organizationId: {
-          email,
-          organizationId,
+  async findByEmail(email: string, organizationId?: string) {
+    if (organizationId) {
+      return this.prisma.collaborator.findUnique({
+        where: {
+          email_organizationId: {
+            email,
+            organizationId,
+          },
+        },
+      });
+    }
+
+    return this.prisma.collaborator.findFirst({
+      where: { email },
+    });
+  }
+
+  async findAllByEmail(email: string) {
+    return this.prisma.collaborator.findMany({
+      where: { email },
+      include: {
+        Organization: {
+          select: {
+            id: true,
+            name: true,
+          },
         },
       },
     });
