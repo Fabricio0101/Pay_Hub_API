@@ -26,6 +26,23 @@ type Client {
   updatedAt: DateTime!
 }
 
+type ClientStats {
+  """Clientes do período atual"""
+  currentPeriod: Int!
+
+  """Percentual de crescimento entre períodos"""
+  growthPercentage: Float!
+
+  """Tendência de crescimento"""
+  growthTrend: GrowthTrend!
+
+  """Clientes do período anterior"""
+  previousPeriod: Int!
+
+  """Total de clientes"""
+  total: Int!
+}
+
 type Collaborator {
   address: String
   clients: [Client!]
@@ -125,12 +142,49 @@ input CreateSupplierInput {
   name: String!
 }
 
+"""Período do dashboard para agregação de métricas"""
+enum DashboardPeriod {
+  ALL_TIME
+  MONTH
+  QUARTER
+  TODAY
+  WEEK
+  YEAR
+}
+
+type DashboardStats {
+  """Métricas de clientes"""
+  clients: ClientStats!
+
+  """Métricas de produtos"""
+  products: ProductStats!
+
+  """Métricas de receita"""
+  revenue: RevenueStats!
+
+  """Métricas de vendas"""
+  sales: SalesStats!
+}
+
 """Date custom scalar type"""
 scalar DateTime
 
+"""Tendência de crescimento da métrica"""
+enum GrowthTrend {
+  DOWN
+  STABLE
+  UP
+}
+
+"""Agrupamento do histórico de vendas"""
+enum HistoryGroupBy {
+  DAY
+  MONTH
+  WEEK
+}
+
 input LoginInput {
   email: String!
-  organizationId: String
   password: String!
 }
 
@@ -217,6 +271,17 @@ type ProductCategory {
   updatedAt: DateTime!
 }
 
+type ProductStats {
+  """Produtos ativos"""
+  active: Int!
+
+  """Produtos inativos"""
+  inactive: Int!
+
+  """Total de produtos"""
+  total: Int!
+}
+
 type Query {
   categories(organizationId: ID!): [ProductCategory!]!
   category(id: ID!, organizationId: ID!): ProductCategory!
@@ -224,6 +289,9 @@ type Query {
   clients(collaboratorId: ID, organizationId: ID): [Client!]!
   collaborator(id: ID!): Collaborator!
   collaborators(organizationId: ID): [Collaborator!]!
+
+  """Estatísticas do dashboard para uma organização e período"""
+  dashboardStats(organizationId: ID!, period: DashboardPeriod!): DashboardStats!
   organization(id: ID!): Organization!
   organizationAdmin(id: ID!): OrganizationAdmin!
   organizationAdmins(organizationId: ID): [OrganizationAdmin!]!
@@ -232,8 +300,28 @@ type Query {
   products(organizationId: ID!): [Product!]!
   sale(id: ID!, organizationId: ID!): Sale!
   sales(organizationId: ID!): [Sale!]!
+
+  """Histórico de vendas agrupado por período"""
+  salesHistory(endDate: DateTime!, groupBy: HistoryGroupBy!, organizationId: ID!, startDate: DateTime!): [SalesHistoryData!]!
   supplier(id: ID!, organizationId: ID!): Supplier!
   suppliers(organizationId: ID!): [Supplier!]!
+}
+
+type RevenueStats {
+  """Receita do período atual"""
+  currentPeriod: Float!
+
+  """Percentual de crescimento entre períodos"""
+  growthPercentage: Float!
+
+  """Tendência de crescimento"""
+  growthTrend: GrowthTrend!
+
+  """Receita do período anterior"""
+  previousPeriod: Float!
+
+  """Receita total (todas as vendas pagas)"""
+  total: Float!
 }
 
 type Sale {
@@ -254,6 +342,37 @@ type Sale {
   quantity: Int!
   total: Float!
   updatedAt: DateTime!
+}
+
+type SalesHistoryData {
+  """Quantidade de clientes únicos"""
+  clientsCount: Int!
+
+  """Data do período (início do agrupamento)"""
+  date: DateTime!
+
+  """Receita (soma de total onde paymentStatus = PAID)"""
+  revenue: Float!
+
+  """Quantidade de vendas"""
+  salesCount: Int!
+}
+
+type SalesStats {
+  """Vendas do período atual"""
+  currentPeriod: Int!
+
+  """Percentual de crescimento entre períodos"""
+  growthPercentage: Float!
+
+  """Tendência de crescimento"""
+  growthTrend: GrowthTrend!
+
+  """Vendas do período anterior"""
+  previousPeriod: Int!
+
+  """Total de vendas"""
+  total: Int!
 }
 
 type Supplier {

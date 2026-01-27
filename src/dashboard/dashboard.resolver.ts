@@ -1,0 +1,52 @@
+import { Resolver, Query, Args, ID } from '@nestjs/graphql';
+import { UseGuards } from '@nestjs/common';
+import { GqlAuthGuard } from '../auth/guards/gql-auth.guard';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { DashboardService } from './dashboard.service';
+import { DashboardStats } from './dto/dashboard-stats.model';
+import { SalesHistoryData } from './dto/sales-history-data.model';
+import { DashboardPeriod } from './enums/dashboard-period.enum';
+import { HistoryGroupBy } from './enums/history-group-by.enum';
+
+@Resolver()
+export class DashboardResolver {
+  constructor(private readonly dashboardService: DashboardService) {}
+
+  @Query(() => DashboardStats, {
+    name: 'dashboardStats',
+    description: 'Estatísticas do dashboard para uma organização e período',
+  })
+  @UseGuards(GqlAuthGuard)
+  async dashboardStats(
+    @CurrentUser() user: { organizationId: string },
+    @Args('organizationId', { type: () => ID }) organizationId: string,
+    @Args('period', { type: () => DashboardPeriod }) period: DashboardPeriod,
+  ) {
+    return this.dashboardService.getDashboardStats(
+      organizationId,
+      user.organizationId,
+      period,
+    );
+  }
+
+  @Query(() => [SalesHistoryData], {
+    name: 'salesHistory',
+    description: 'Histórico de vendas agrupado por período',
+  })
+  @UseGuards(GqlAuthGuard)
+  async salesHistory(
+    @CurrentUser() user: { organizationId: string },
+    @Args('organizationId', { type: () => ID }) organizationId: string,
+    @Args('startDate', { type: () => Date }) startDate: Date,
+    @Args('endDate', { type: () => Date }) endDate: Date,
+    @Args('groupBy', { type: () => HistoryGroupBy }) groupBy: HistoryGroupBy,
+  ) {
+    return this.dashboardService.getSalesHistory(
+      organizationId,
+      user.organizationId,
+      startDate,
+      endDate,
+      groupBy,
+    );
+  }
+}

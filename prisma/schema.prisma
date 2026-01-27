@@ -85,6 +85,7 @@ model Client {
 
   @@unique([email, organizationId])
   @@index([organizationId])
+  @@index([organizationId, createdAt])
   @@index([collaboratorId])
   sales Sale[]
 }
@@ -173,6 +174,8 @@ model Sale {
   paymentStatus          String
   paymentDate          DateTime
   @@index([organizationId])
+  @@index([organizationId, createdAt])
+  @@index([organizationId, paymentStatus, paymentDate])
   @@index([clientId])
   @@index([collaboratorId])
   @@index([productId])
