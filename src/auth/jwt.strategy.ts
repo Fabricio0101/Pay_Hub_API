@@ -26,6 +26,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       role: payload.role,
       organizationId: payload.organizationId,
       isCollaborator: payload.isCollaborator,
+      isMaster: payload.isMaster || false,
     };
   }
 }

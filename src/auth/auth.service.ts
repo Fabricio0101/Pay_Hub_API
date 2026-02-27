@@ -29,6 +29,7 @@ export class AuthService {
       fullName: string;
       organizationId: string;
       hashedPassword: string;
+      role: string;
       type: 'admin' | 'collaborator';
       Organization?: { id: string; name: string };
     };
@@ -38,6 +39,7 @@ export class AuthService {
         ...admin, 
         type: 'admin' as const,
         hashedPassword: admin.hashedPassword,
+        role: admin.role || 'ADMIN',
       })),
       ...collaborators
         .filter(collab => !!collab && !!collab.hashedPassword)
@@ -45,6 +47,7 @@ export class AuthService {
           ...collab,
           type: 'collaborator' as const,
           hashedPassword: collab.hashedPassword!,
+          role: collab.role || 'COLLABORATOR',
         })),
     ];
 
@@ -79,12 +82,14 @@ export class AuthService {
 
   private createAuthResponse(user: any) {
     const isCollaborator = user.type === 'collaborator';
+    const isMaster = user.role === 'MASTER';
     const payload = {
       sub: user.id,
       email: user.email,
       role: user.role,
       organizationId: user.organizationId,
       isCollaborator,
+      isMaster,
     };
 
     return {
@@ -94,6 +99,7 @@ export class AuthService {
       fullName: user.fullName,
       role: user.role,
       organizationId: user.organizationId,
+      isMaster,
     };
   }
 

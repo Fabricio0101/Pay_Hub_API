@@ -20,5 +20,8 @@ export class AuthResponse {
 
   @Field()
   organizationId: string;
+
+  @Field({ nullable: true })
+  isMaster?: boolean;
 }
 

@@ -6,6 +6,7 @@ import { AuthResolver } from './auth.resolver';
 import { JwtStrategy } from './jwt.strategy';
 import { OrganizationAdminModule } from '../organization-admin/organization-admin.module';
 import { CollaboratorModule } from '../collaborator/collaborator.module';
+import { MasterModule } from '../master/master.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { CollaboratorModule } from '../collaborator/collaborator.module';
     }),
     OrganizationAdminModule,
     CollaboratorModule,
+    MasterModule,
   ],
   providers: [AuthService, AuthResolver, JwtStrategy],
   exports: [AuthService, JwtStrategy],

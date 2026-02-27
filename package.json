@@ -14,7 +14,12 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
-    "publish:apollo": "rover graph publish PayHub@current --schema=src/schema.gql"
+    "publish:apollo": "rover graph publish PayHub@current --schema=src/schema.gql",
+    "db:seed": "ts-node prisma/seed.ts",
+    "db:reset": "prisma migrate reset --force && pnpm db:seed"
+  },
+  "prisma": {
+    "seed": "ts-node prisma/seed.ts"
   },
   "dependencies": {
     "@apollo/server": "^5.2.0",

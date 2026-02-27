@@ -184,4 +184,5 @@ model Sale {
 enum UserRole {
   ADMIN
   COLLABORATOR
+  MASTER
 }

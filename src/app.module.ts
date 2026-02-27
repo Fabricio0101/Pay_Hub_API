@@ -14,6 +14,7 @@ import { SalesModule } from './sales/sales.module';
 import { ProductModule } from './product/product.module';
 import { CategoryModule } from './category/category.module';
 import { DashboardModule } from './dashboard/dashboard.module';
+import { MasterModule } from './master/master.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { DashboardModule } from './dashboard/dashboard.module';
     ProductModule,
     CategoryModule,
     DashboardModule,
+    MasterModule,
   ],
   providers: [DateTimeScalar],
 })

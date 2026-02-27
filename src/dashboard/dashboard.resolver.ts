@@ -1,6 +1,8 @@
 import { Resolver, Query, Args, ID } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
 import { GqlAuthGuard } from '../auth/guards/gql-auth.guard';
+import { AdminOrMasterGuard } from '../auth/guards/admin-or-master.guard';
+import { OrganizationAccessGuard } from '../auth/guards/organization-access.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { DashboardService } from './dashboard.service';
 import { DashboardStats } from './dto/dashboard-stats.model';
@@ -16,7 +18,7 @@ export class DashboardResolver {
     name: 'dashboardStats',
     description: 'Estatísticas do dashboard para uma organização e período',
   })
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, AdminOrMasterGuard, OrganizationAccessGuard)
   async dashboardStats(
     @CurrentUser() user: { organizationId: string },
     @Args('organizationId', { type: () => ID }) organizationId: string,
@@ -33,7 +35,7 @@ export class DashboardResolver {
     name: 'salesHistory',
     description: 'Histórico de vendas agrupado por período',
   })
-  @UseGuards(GqlAuthGuard)
+  @UseGuards(GqlAuthGuard, AdminOrMasterGuard, OrganizationAccessGuard)
   async salesHistory(
     @CurrentUser() user: { organizationId: string },
     @Args('organizationId', { type: () => ID }) organizationId: string,

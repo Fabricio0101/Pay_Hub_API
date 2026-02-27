@@ -12,7 +12,6 @@ export class OrganizationService {
   constructor(private readonly prisma: PrismaService) {}
 
   async createOrganization(createOrganizationInput: CreateOrganizationInput) {
-    // Valida os dados usando Zod
     const validatedData = validateWithZod(
       createOrganizationSchema,
       createOrganizationInput,
