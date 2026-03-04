@@ -217,7 +217,10 @@ export class DashboardService {
     }
 
     return rows.map((r) => ({
-      date: r.period_start,
+      date:
+        r.period_start instanceof Date
+          ? r.period_start
+          : new Date(r.period_start as string | number),
       revenue: Number(r.revenue),
       salesCount: Number(r.sales_count),
       clientsCount: Number(r.clients_count),
@@ -336,14 +339,21 @@ export class DashboardService {
   ): Promise<SalesHistoryData[]> {
     await this.assertOrganizationAccess(organizationId, userOrganizationId);
 
-    if (startDate > endDate) {
+    const start = startDate instanceof Date ? startDate : new Date(startDate);
+    const end = endDate instanceof Date ? endDate : new Date(endDate);
+
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+      throw new BadRequestException('INVALID_DATE_FORMAT');
+    }
+
+    if (start > end) {
       throw new BadRequestException('INVALID_DATE_RANGE');
     }
-    const days = (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24);
+    const days = (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24);
     if (days > MAX_DATE_RANGE_DAYS) {
       throw new BadRequestException('DATE_RANGE_TOO_LARGE');
     }
 
-    return this.getSalesHistoryAggregated(organizationId, startDate, endDate, groupBy);
+    return this.getSalesHistoryAggregated(organizationId, start, end, groupBy);
   }
 }

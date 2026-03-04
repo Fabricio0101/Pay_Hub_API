@@ -13,6 +13,9 @@ export class CategoryService {
                 ...createCategoryInput,
                 organizationId,
             },
+            include: {
+                Organization: true,
+            },
         });
     }
 
@@ -20,6 +23,9 @@ export class CategoryService {
         return this.prisma.productCategory.findMany({
             where: { organizationId: organizationId },
             orderBy: { createdAt: 'desc' },
+            include: {
+                Organization: true,
+            },
         });
     }
 
@@ -60,6 +66,10 @@ export class CategoryService {
             data: {
                 Product: { connect: { id: productId } },
             },
+            include: {
+                Organization: true,
+                Product: true,
+            },
         });
     }
 
@@ -68,6 +78,10 @@ export class CategoryService {
             where: { id: categoryId, organizationId: organizationId },
             data: {
                 Product: { disconnect: { id: productId } },
+            },
+            include: {
+                Organization: true,
+                Product: true,
             },
         });
     }

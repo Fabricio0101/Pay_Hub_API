@@ -39,15 +39,17 @@ export class DashboardResolver {
   async salesHistory(
     @CurrentUser() user: { organizationId: string },
     @Args('organizationId', { type: () => ID }) organizationId: string,
-    @Args('startDate', { type: () => Date }) startDate: Date,
-    @Args('endDate', { type: () => Date }) endDate: Date,
+    @Args('startDate', { type: () => Date }) startDate: Date | string,
+    @Args('endDate', { type: () => Date }) endDate: Date | string,
     @Args('groupBy', { type: () => HistoryGroupBy }) groupBy: HistoryGroupBy,
   ) {
+    const start = typeof startDate === 'string' ? new Date(startDate) : startDate;
+    const end = typeof endDate === 'string' ? new Date(endDate) : endDate;
     return this.dashboardService.getSalesHistory(
       organizationId,
       user.organizationId,
-      startDate,
-      endDate,
+      start,
+      end,
       groupBy,
     );
   }
